@@ -137,7 +137,9 @@ function buildClientSelection(clients: Array<{ id: string; name: string }>): Int
     return {
       type: 'button',
       body: FLOW_MESSAGES.client_selection,
-      buttons: rows.slice(0, 3).map(r => ({ id: r.id, title: r.title })),
+      // WhatsApp reply-button titles are capped at 20 chars (list rows allow 24).
+      // Exceeding it makes the Graph API reject the whole message with a 4xx.
+      buttons: rows.slice(0, 3).map(r => ({ id: r.id, title: truncate(r.title, 20) })),
     }
   }
 
@@ -749,7 +751,7 @@ export async function processMessage(
               phone,
               clientId: session.selectedClientId,
               clientName: session.selectedClientName,
-              documentId: d.id,
+                                    documentId: d.id,
               documentTitle: d.title,
               category: session.category,
               fiscalYear: session.fiscalYear ?? null,
