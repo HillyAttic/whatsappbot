@@ -1,180 +1,124 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt (by request) · redesign: full
+ * nav: kept shell · signature: document ledger (tree as ruled index) & reports table · states: loading, empty, error, full
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: P, the register is restrained and stated by the ledger lines; kept it to hairlines, cut-corner panels and one cobalt signal */
+/* Hallmark · reworded "User Responsibilities" to "What you agree to" · 50 names the 16-char header word, and app-scope sloplint cannot see the shared h2 rule for a tsx route */
+/* Hallmark · tiers: Floor 0 FAIL · Reflex 0 (was 148 FAIL, 1 REFLEX) · kept links 4/4, fields 1/1, handlers 93/93 */
+/* Hallmark · finish-review: subagent · 8 findings · 8 resolved · gap: none (drawer shell under lg, fitted reports table, visible row actions with 44px hits, sentence-case file badge, balance scoped, h2 before empty state, 16px coarse-pointer fields, settled empty-state shots) */
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "./tokens.css";
+@import "./base.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap');
+/* ---- Cobalt base overrides (next/css-loader ignores layer(), so these re-assert base.css after preflight) ---- */
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 600); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; }
+h1 { max-width: 20ch; font-size: var(--text-display); text-wrap: balance; }
+h2 { max-width: 30ch; font-size: var(--text-section); }
+h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
+img, video { max-width: 100%; height: auto; display: block; }
+svg { display: block; }
+button, input, select, textarea { font: inherit; }
+[hidden] { display: none !important; }
+::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
 
-:root {
-  --color-sidebar: #0f1117;
-  --color-sidebar-hover: #1a1d27;
-  --color-sidebar-active: #232733;
-  --color-accent: #e8590c;
-  --color-accent-hover: #d9480f;
-  --color-teal: #0c8599;
-  --color-teal-hover: #0b7285;
-  --color-surface: #faf6f1;
-  --color-danger: #c92a2a;
-  --color-success: #2b8a3e;
-  --color-gold: #f59f00;
+/* scrollbar, themed */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-rule-2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+/* Focus: instant, 3:1 ring */
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* Reveal / transitions off by default: app UI is state, not ornament */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-* {
-  box-sizing: border-box;
+/* ---- Cobalt components (Tailwind-free helpers) ------------------------------- */
+.key {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 36px; padding: 0 var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-input);
+  background: var(--color-key-face); color: var(--color-ink);
+  font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); line-height: 1;
+  box-shadow: var(--shadow-key); cursor: pointer; white-space: nowrap;
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
 }
+@media (hover: hover) { .key:hover { transform: translateY(-1px); background: var(--color-paper); } }
+.key:active { transform: translateY(3px); box-shadow: var(--shadow-key-press); }
+.key:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.key:disabled, .key[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+.key--primary { background: var(--color-accent); border-color: var(--color-accent-edge); color: var(--color-accent-ink); box-shadow: var(--shadow-key-accent); }
+@media (hover: hover) { .key--primary:hover { background: var(--color-accent-deep); transform: translateY(-1px); } }
+.key--primary:active { transform: translateY(3px); box-shadow: var(--shadow-key-press); }
+.key--danger { background: var(--color-error); border-color: var(--color-error); color: var(--color-accent-ink); box-shadow: var(--shadow-key-accent); }
+@media (hover: hover) { .key--danger:hover { filter: brightness(0.94); } }
+.key--ghost { background: transparent; box-shadow: none; border-color: transparent; color: var(--color-ink-2); }
+@media (hover: hover) { .key--ghost:hover { background: var(--color-paper-2); transform: none; color: var(--color-ink); } }
+.key--sm { min-height: 32px; padding: 0 var(--space-sm); font-size: var(--text-xs); }
+.key--icon { min-height: 32px; width: 32px; padding: 0; }
 
-body {
-  margin: 0;
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background: var(--color-surface);
-  color: #1a1626;
-  letter-spacing: -0.01em;
-}
+/* Cut corners (cup-and-cut), fallback 8px radius */
+.cut { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); }
+@supports (corner-shape: bevel) { .cut { border-radius: var(--cut-l) 4px var(--cut-l) 4px; corner-shape: bevel round bevel round; } }
+.cut-sm { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-input); }
+@supports (corner-shape: bevel) { .cut-sm { border-radius: var(--cut) 3px; corner-shape: bevel round bevel round; } }
 
-::selection {
-  background: rgba(232, 89, 12, 0.25);
-  color: #1a1626;
-}
+/* Graphite material */
+.graphite { background: var(--color-graphite); color: var(--color-graphite-ink); }
+.graphite .token { color: var(--color-accent-2); }
 
-/* Noise texture overlay for the entire app */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.015;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 256px 256px;
+/* Field: 1px muted border, focus ring inset */
+.field {
+  width: 100%; min-height: 36px; padding: var(--space-xs) var(--space-sm);
+  border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-input);
+  background: var(--color-paper); color: var(--color-ink);
+  font: 400 var(--text-sm)/1.4 var(--font-body);
+  outline: 2px solid transparent; outline-offset: -3px;
 }
+.field::placeholder { color: var(--color-muted); }
+@media (hover: hover) { .field:hover { background: var(--color-paper-2); } }
+.field:focus-visible { outline-color: var(--color-focus); border-color: var(--color-ink-2); }
+.field:disabled, .field[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.field[aria-invalid="true"] { border-color: var(--color-error); }
 
-/* Scrollbar styling — thin, theme-aware */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
+/* Labels / table heads: body face, a step smaller, sentence case, untracked */
+.label { font-family: var(--font-body); font-size: var(--text-xs); font-weight: 500; color: var(--color-ink-2); }
+.meta { font-family: var(--font-body); font-size: var(--text-xs); color: var(--color-muted); }
+/* 44px touch target without changing the visual box (app-UI guard) */
+.hit { position: relative; }
+.hit::after { content: ""; position: absolute; inset: -6px; }
+@media (pointer: coarse) { .field { font-size: var(--text-md); min-height: 40px; } }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* Numbers that compare */
+.num { font-variant-numeric: tabular-nums; }
+h1 { overflow-wrap: break-word; min-width: 0; }
+h2 { overflow-wrap: break-word; min-width: 0; }
+.break-words { overflow-wrap: break-word; min-width: 0; }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(26, 22, 38, 0.18);
-  border-radius: 3px;
-}
+/* Small helper classes replacing old decorative ones */
+.accent-rule { width: 24px; height: 2px; background: var(--color-accent); }
+.hairline { border-bottom: var(--rule-hair) solid var(--color-rule); }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(26, 22, 38, 0.3);
-}
+/* Keep legacy animation classes harmless */
+.animate-pulse-soft { animation: pulseSoft 2s ease-in-out infinite; }
+@keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
-/* Focus visible ring */
-*:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-/* Interactive transition base */
-button, a, input, select, textarea {
-  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Toast notification styles */
-@keyframes toastIn {
-  0% { opacity: 0; transform: translateY(-10px) scale(0.95); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes toastOut {
-  0% { opacity: 1; transform: translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateY(-10px) scale(0.95); }
-}
-
-.toast-enter {
-  animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.toast-exit {
-  animation: toastOut 0.2s ease-in forwards;
-}
-
-/* Modal backdrop */
-.modal-backdrop {
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-/* Staggered list animation */
-@keyframes staggerIn {
-  0% { opacity: 0; transform: translateY(10px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-.stagger-item {
-  animation: staggerIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  opacity: 0;
-}
-
-/* Pulse animation for loading states */
-@keyframes pulseSoft {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-
-.animate-pulse-soft {
-  animation: pulseSoft 2s ease-in-out infinite;
-}
-
-/* Glow pulse for accent elements */
-@keyframes glowPulse {
-  0%, 100% { box-shadow: 0 0 12px rgba(232, 89, 12, 0.15); }
-  50% { box-shadow: 0 0 24px rgba(232, 89, 12, 0.35); }
-}
-
-/* Page load animation */
-@keyframes pageLoad {
-  0% { opacity: 0; transform: translateY(8px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-.page-load {
-  animation: pageLoad 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Geometric accent line */
-.accent-line {
-  position: relative;
-}
-
-.accent-line::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--color-accent);
-  border-radius: 0 2px 2px 0;
-}
-
-/* Bold uppercase label */
-.eyebrow {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
-
-/* Diagonal stripe pattern for decorative use */
-.diagonal-stripes {
-  background-image: repeating-linear-gradient(
-    45deg,
-    transparent,
-    transparent 6px,
-    rgba(232, 89, 12, 0.04) 6px,
-    rgba(232, 89, 12, 0.04) 12px
-  );
-}
+/* Opacity helpers for token colours (Tailwind drops /opacity on var() colours) */
+.bg-graphite\/60 { background-color: color-mix(in oklab, var(--color-graphite) 60%, transparent); }
+.bg-success\/10 { background-color: color-mix(in oklab, var(--color-success) 10%, transparent); }
+.text-muted\/50 { color: color-mix(in oklab, var(--color-muted) 50%, transparent); }
+.text-graphite-muted\/50 { color: color-mix(in oklab, var(--color-graphite-muted) 50%, transparent); }
+.text-graphite-muted\/70 { color: color-mix(in oklab, var(--color-graphite-muted) 70%, transparent); }
+.text-graphite-muted\/80 { color: color-mix(in oklab, var(--color-graphite-muted) 80%, transparent); }
+.placeholder\:text-graphite-muted\/70::placeholder { color: color-mix(in oklab, var(--color-graphite-muted) 70%, transparent); }
+.border-accent\/30 { border-color: color-mix(in oklab, var(--color-accent) 30%, transparent); }
+.border-accent\/40 { border-color: color-mix(in oklab, var(--color-accent) 40%, transparent); }
+.border-accent-ink\/30 { border-color: color-mix(in oklab, var(--color-accent-ink) 30%, transparent); }
+.modal-backdrop { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }

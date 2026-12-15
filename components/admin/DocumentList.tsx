@@ -39,19 +39,20 @@ function getFileExtension(filePath: string): string {
   return parts.length > 1 ? parts[parts.length - 1].toLowerCase() : ''
 }
 
-function getFileIcon(ext: string): { bg: string; text: string; label: string; border: string } {
-  const map: Record<string, { bg: string; text: string; label: string; border: string }> = {
-    pdf:    { bg: 'bg-[#c92a2a]/10', text: 'text-[#c92a2a]', label: 'PDF', border: 'border-[#c92a2a]/20' },
-    doc:    { bg: 'bg-[#0c8599]/10', text: 'text-[#0c8599]', label: 'DOC', border: 'border-[#0c8599]/20' },
-    docx:   { bg: 'bg-[#0c8599]/10', text: 'text-[#0c8599]', label: 'DOC', border: 'border-[#0c8599]/20' },
-    xls:    { bg: 'bg-[#2b8a3e]/10', text: 'text-[#2b8a3e]', label: 'XLS', border: 'border-[#2b8a3e]/20' },
-    xlsx:   { bg: 'bg-[#2b8a3e]/10', text: 'text-[#2b8a3e]', label: 'XLS', border: 'border-[#2b8a3e]/20' },
-    jpg:    { bg: 'bg-[#7048e8]/10', text: 'text-[#7048e8]', label: 'IMG', border: 'border-[#7048e8]/20' },
-    jpeg:   { bg: 'bg-[#7048e8]/10', text: 'text-[#7048e8]', label: 'IMG', border: 'border-[#7048e8]/20' },
-    png:    { bg: 'bg-[#7048e8]/10', text: 'text-[#7048e8]', label: 'IMG', border: 'border-[#7048e8]/20' },
-    gif:    { bg: 'bg-[#7048e8]/10', text: 'text-[#7048e8]', label: 'IMG', border: 'border-[#7048e8]/20' },
+function getFileIcon(ext: string): { label: string; tone: string } {
+  const map: Record<string, { label: string; tone: string }> = {
+    pdf:  { label: '.pdf',  tone: 'text-danger' },
+    doc:  { label: '.doc',  tone: 'text-accent' },
+    docx: { label: '.doc',  tone: 'text-accent' },
+    xls:  { label: '.xls',  tone: 'text-success' },
+    xlsx: { label: '.xls',  tone: 'text-success' },
+    jpg:  { label: '.jpg',  tone: 'text-ink-2' },
+    jpeg: { label: '.jpg',  tone: 'text-ink-2' },
+    png:  { label: '.png',  tone: 'text-ink-2' },
+    gif:  { label: '.gif',  tone: 'text-ink-2' },
   }
-  return map[ext] || { bg: 'bg-ink/5', text: 'text-ink-muted', label: (ext || 'FILE').toUpperCase(), border: 'border-ink/10' }
+  const key = (ext || '').toLowerCase()
+  return map[key] || { label: key ? `.${key}` : 'file', tone: 'text-muted' }
 }
 
 function DocRow({ doc, onEdit, onDelete, getAuthToken }: {
@@ -83,45 +84,51 @@ function DocRow({ doc, onEdit, onDelete, getAuthToken }: {
   }
 
   return (
-    <div className="flex items-center gap-3 px-4 py-2.5 hover:bg-ink/[0.03] group transition-colors border-b border-ink/5 last:border-0">
-      <span className={`inline-flex items-center justify-center w-8 h-5 rounded-none text-[9px] font-bold uppercase flex-shrink-0 ${icon.bg} ${icon.text} ${icon.border} border`}>
+    <div className="flex items-center gap-3 px-4 py-2 hover:bg-paper-2 group transition-colors border-b border-rule last:border-0">
+      <span className={`inline-flex items-center justify-center w-10 h-5 flex-shrink-0 text-[11px] font-medium border border-rule rounded-sm ${icon.tone}`}>
         {icon.label}
       </span>
-      <span className="text-sm text-ink flex-1 min-w-0 truncate font-medium">{doc.title}</span>
-      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+      <span className="text-sm text-ink flex-1 min-w-0 truncate">{doc.title}</span>
+      <div className="flex items-center gap-2 flex-shrink-0">
         <button
+          type="button"
           onClick={handleView}
           disabled={isLoadingUrl}
-          className="w-7 h-7 flex items-center justify-center hover:bg-ink/5 text-ink-muted hover:text-[#0c8599] transition-colors disabled:opacity-50"
+          className="key key--sm key--icon key--ghost hit"
           title="View"
+          aria-label={`View ${doc.title}`}
         >
           {isLoadingUrl ? (
-            <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 animate-spin" aria-hidden="true" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
           ) : (
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+            <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           )}
         </button>
         <button
+          type="button"
           onClick={onEdit}
-          className="w-7 h-7 flex items-center justify-center hover:bg-ink/5 text-ink-muted hover:text-accent transition-colors"
+          className="key key--sm key--icon key--ghost hit"
           title="Edit"
+          aria-label={`Edit ${doc.title}`}
         >
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+          <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
           </svg>
         </button>
         <button
+          type="button"
           onClick={onDelete}
-          className="w-7 h-7 flex items-center justify-center hover:bg-danger/10 text-ink-muted hover:text-danger transition-colors"
+          className="key key--sm key--icon key--ghost hit"
           title="Delete"
+          aria-label={`Delete ${doc.title}`}
         >
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+          <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
           </svg>
         </button>
@@ -133,10 +140,11 @@ function DocRow({ doc, onEdit, onDelete, getAuthToken }: {
 function UploadButton({ onClick }: { onClick: () => void }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-accent hover:bg-accent/10 border border-accent/20 hover:border-accent/40 transition-all"
+      className="key key--sm"
     >
-      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <svg className="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
       </svg>
       Upload
@@ -147,8 +155,9 @@ function UploadButton({ onClick }: { onClick: () => void }) {
 function ChevronIcon({ open }: { open: boolean }) {
   return (
     <svg
-      className={`w-3.5 h-3.5 text-ink-muted transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
-      fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}
+      className={`w-3.5 h-3.5 text-muted transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
+      aria-hidden="true"
+      fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
     >
       <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
     </svg>
@@ -220,7 +229,6 @@ export default function DocumentList({
         const oldName = renameTarget.currentName
 
         if (renameTarget.type === 'category') {
-          // Update category key and any fiscal year keys that contain this category
           for (const key of prev) {
             if (key === oldName) {
               next.add(newName)
@@ -231,7 +239,6 @@ export default function DocumentList({
             }
           }
         } else if (renameTarget.type === 'fiscalYear') {
-          // Update fiscal year keys that contain this FY
           const category = renameTarget.category
           const oldFyKey = `${category}||${oldName}`
           const newFyKey = `${category}||${newName}`
@@ -243,7 +250,6 @@ export default function DocumentList({
             }
           }
         } else {
-          // Subcategory rename doesn't affect open sections
           for (const key of prev) {
             next.add(key)
           }
@@ -342,36 +348,42 @@ export default function DocumentList({
   const categoryNames = Object.keys(configToUse).reverse()
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {categoryNames.map(category => {
         const config = configToUse[category]
         const catOpen = openSections.has(category)
         const catDocCount = documents.filter(d => d.category === category).length
 
         return (
-          <div key={category} className="border-2 border-ink/8 overflow-hidden bg-white">
+          <div key={category} className="cut bg-paper overflow-hidden">
             {/* Category header */}
-            <div className="flex items-center gap-2.5 px-4 py-3 bg-surface/80 hover:bg-surface transition-colors border-b border-ink/8 group">
-              <div className="flex items-center gap-2.5 flex-1 cursor-pointer" onClick={() => toggle(category)}>
+            <div className="flex items-center gap-2.5 px-4 py-3 bg-paper-2 hover:bg-paper-3 transition-colors border-b border-rule group">
+              <button
+                type="button"
+                onClick={() => toggle(category)}
+                aria-expanded={catOpen}
+                className="flex items-center gap-2.5 flex-1 min-w-0 text-left"
+              >
                 <ChevronIcon open={catOpen} />
-                <div className="w-1.5 h-1.5 rounded-none bg-accent flex-shrink-0" />
-                <span className="text-sm font-bold text-ink flex-1 font-display">{category}</span>
+                <span className="text-sm font-display font-medium text-ink flex-1 truncate">{category}</span>
                 {catDocCount > 0 && (
-                  <span className="text-[10px] font-bold text-accent bg-accent/10 px-2 py-0.5 uppercase tracking-wider border border-accent/20">
+                  <span className="num text-xs font-medium text-accent bg-accent-wash px-1.5 py-0.5 rounded-sm">
                     {catDocCount}
                   </span>
                 )}
-              </div>
+              </button>
               <div className="flex items-center gap-1">
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation()
                     setRenameTarget({ type: 'category', category, currentName: category })
                   }}
-                  className="w-7 h-7 flex items-center justify-center hover:bg-accent/10 text-ink-muted hover:text-accent transition-colors opacity-0 group-hover:opacity-100"
+                  className="key key--sm key--icon key--ghost"
                   title="Rename category"
+                  aria-label={`Rename category ${category}`}
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
                   </svg>
                 </button>
@@ -387,9 +399,9 @@ export default function DocumentList({
                 {config.fiscalYears.length === 0 && (() => {
                   const leafDocs = getLeafDocs(category, null, null)
                   return (
-                    <div className="px-2 py-1">
+                    <div>
                       {leafDocs.length === 0 ? (
-                        <p className="text-xs text-ink-muted px-3 py-3 italic">No documents uploaded</p>
+                        <p className="text-xs text-muted px-4 py-3">No documents uploaded</p>
                       ) : leafDocs.map(doc => (
                         <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} />
                       ))}
@@ -406,29 +418,31 @@ export default function DocumentList({
                   return (
                     <div key={fy}>
                       {/* FY header */}
-                      <div className="flex items-center gap-2 pl-8 pr-4 py-2.5 hover:bg-ink/[0.02] transition-colors border-b border-ink/5 group">
-                        <div className="flex items-center gap-2 flex-1 cursor-pointer" onClick={() => toggle(fyKey)}>
+                      <div className="flex items-center gap-2 pl-7 pr-4 py-2.5 hover:bg-paper-2 transition-colors border-b border-rule group">
+                        <button
+                          type="button"
+                          onClick={() => toggle(fyKey)}
+                          aria-expanded={fyOpen}
+                          className="flex items-center gap-2 flex-1 min-w-0 text-left"
+                        >
                           <ChevronIcon open={fyOpen} />
-                          <svg className="w-3.5 h-3.5 text-[#0c8599] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121.75 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                          </svg>
-                          <span className="text-xs font-bold text-ink-secondary flex-1 uppercase tracking-wide">{fy}</span>
+                          <span className="text-xs font-medium text-ink-2 flex-1 truncate">{fy}</span>
                           {fyDocCount > 0 && (
-                            <span className="text-[10px] font-medium text-ink-muted bg-ink/5 px-1.5 py-0.5 border border-ink/10">
-                              {fyDocCount}
-                            </span>
+                            <span className="num text-xs text-muted">{fyDocCount}</span>
                           )}
-                        </div>
+                        </button>
                         <div className="flex items-center gap-1">
                           <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation()
                               setRenameTarget({ type: 'fiscalYear', category, fiscalYear: fy, currentName: fy })
                             }}
-                            className="w-7 h-7 flex items-center justify-center hover:bg-accent/10 text-ink-muted hover:text-accent transition-colors opacity-0 group-hover:opacity-100"
+                            className="key key--sm key--icon key--ghost"
                             title="Rename fiscal year"
+                            aria-label={`Rename fiscal year ${fy}`}
                           >
-                            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                            <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
                             </svg>
                           </button>
@@ -444,9 +458,9 @@ export default function DocumentList({
                           {config.subCategories.length === 0 && (() => {
                             const leafDocs = getLeafDocs(category, fy, null)
                             return (
-                              <div className="pl-12 pr-2 py-1">
+                              <div>
                                 {leafDocs.length === 0 ? (
-                                  <p className="text-xs text-ink-muted px-3 py-2 italic">No documents uploaded</p>
+                                  <p className="text-xs text-muted pl-12 pr-4 py-2">No documents uploaded</p>
                                 ) : leafDocs.map(doc => (
                                   <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} />
                                 ))}
@@ -459,45 +473,44 @@ export default function DocumentList({
                             const leafDocs = getLeafDocs(category, fy, sc)
                             return (
                               <div key={sc}>
-                                <div className="flex items-center gap-2 pl-14 pr-4 py-2 bg-ink/[0.01] border-b border-ink/5 group">
-                                  <svg className="w-3.5 h-3.5 text-ink-muted flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-                                  </svg>
-                                  <span className="text-xs font-semibold text-ink-secondary flex-1">{sc}</span>
+                                <div className="flex items-center gap-2 pl-12 pr-4 py-2 border-b border-rule group">
+                                  <span className="text-xs font-medium text-ink-2 flex-1 truncate">{sc}</span>
                                   {leafDocs.length > 0 && (
-                                    <span className="text-[10px] font-medium text-ink-muted bg-ink/5 px-1.5 py-0.5 border border-ink/10">
-                                      {leafDocs.length}
-                                    </span>
+                                    <span className="num text-xs text-muted">{leafDocs.length}</span>
                                   )}
                                   <button
+                                    type="button"
                                     onClick={(e) => {
                                       e.stopPropagation()
                                       setRenameTarget({ type: 'subCategory', category, fiscalYear: fy, subCategory: sc, currentName: sc })
                                     }}
-                                    className="w-7 h-7 flex items-center justify-center hover:bg-accent/10 text-ink-muted hover:text-accent transition-colors opacity-0 group-hover:opacity-100"
+                                    className="key key--sm key--icon key--ghost"
                                     title="Rename subcategory"
+                                    aria-label={`Rename sub-category ${sc}`}
                                   >
-                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                                    <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                                       <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
                                     </svg>
                                   </button>
                                   <button
+                                    type="button"
                                     onClick={(e) => {
                                       e.stopPropagation()
                                       setDeleteTarget({ type: 'subCategory', category, fiscalYear: fy, subCategory: sc, name: sc })
                                     }}
-                                    className="w-7 h-7 flex items-center justify-center hover:bg-danger/10 text-ink-muted hover:text-danger transition-colors opacity-0 group-hover:opacity-100"
+                                    className="key key--sm key--icon key--ghost"
                                     title="Delete subcategory"
+                                    aria-label={`Delete sub-category ${sc}`}
                                   >
-                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                                    <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                                       <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                     </svg>
                                   </button>
                                   <UploadButton onClick={() => onUpload({ category, fiscalYear: fy, subCategory: sc })} />
                                 </div>
-                                <div className="pl-16 pr-2 py-1">
+                                <div>
                                   {leafDocs.length === 0 ? (
-                                    <p className="text-xs text-ink-muted px-2 py-1.5 italic">No documents uploaded</p>
+                                    <p className="text-xs text-muted pl-16 pr-4 py-1.5">No documents uploaded</p>
                                   ) : leafDocs.map(doc => (
                                     <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} />
                                   ))}
@@ -518,11 +531,11 @@ export default function DocumentList({
 
       {/* Uncategorised legacy documents */}
       {uncategorised.length > 0 && (
-        <div className="border-2 border-ink/8 overflow-hidden bg-white">
-          <div className="px-4 py-3 bg-surface/80 border-b border-ink/8">
-            <span className="text-sm font-bold text-ink-secondary">Uncategorised</span>
+        <div className="cut bg-paper overflow-hidden">
+          <div className="px-4 py-3 bg-paper-2 border-b border-rule">
+            <span className="text-sm font-medium text-ink-2">Uncategorised</span>
           </div>
-          <div className="px-2 py-1">
+          <div>
             {uncategorised.map(doc => (
               <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} />
             ))}
@@ -533,7 +546,7 @@ export default function DocumentList({
       {/* Rename Dialog */}
       {renameTarget && (
         <RenameDialog
-          title={`Rename ${renameTarget.type === 'category' ? 'Category' : renameTarget.type === 'fiscalYear' ? 'Fiscal Year' : 'Subcategory'}`}
+          title={`Rename ${renameTarget.type === 'category' ? 'category' : renameTarget.type === 'fiscalYear' ? 'fiscal year' : 'subcategory'}`}
           currentName={renameTarget.currentName}
           onConfirm={handleRename}
           onCancel={() => setRenameTarget(null)}

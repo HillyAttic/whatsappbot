@@ -56,3 +56,6 @@ _firebase_sa.txt
 SETUP-ADMIN.md
 .vercel
 .env*.local
+
+# Hallmark records (screenshots, before/after, tools)
+.hallmark/

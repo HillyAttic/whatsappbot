@@ -37,6 +37,8 @@ interface DocumentFormProps {
   categoryConfig?: Record<string, { fiscalYears: string[]; subCategories: string[] }>
 }
 
+const selectChevron = "bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M6%209l4%204%204-4%22%20fill%3D%22none%22%20stroke%3D%22%23555c6b%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E')] bg-[length:16px_16px] bg-[right_10px_center] bg-no-repeat pr-9 appearance-none"
+
 export default function DocumentForm({ initial, preset, onSubmit, onCancel, categoryConfig }: DocumentFormProps) {
   const [title, setTitle] = useState(initial?.title || '')
   const [file, setFile] = useState<File | null>(null)
@@ -63,11 +65,11 @@ export default function DocumentForm({ initial, preset, onSubmit, onCancel, cate
     const newErrors: Partial<Record<string, string>> = {}
 
     if (!isMultiMode && !title.trim()) newErrors.title = 'Title is required.'
-    
+
     // Category is only required when creating new documents
     if (!initial && !category) newErrors.category = 'Category is required.'
-    
-    if (!initial && files.length === 0) newErrors.file = 'At least one file is required.'
+
+    if (!initial && files.length === 0) newErrors.file = 'File is required.'
 
     // Validate fiscal year and subcategory only if category is selected
     if (category && catConfig) {
@@ -95,107 +97,114 @@ export default function DocumentForm({ initial, preset, onSubmit, onCancel, cate
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {!isMultiMode && (
         <div>
-          <label htmlFor="doc-title" className="eyebrow block mb-2">Document Title</label>
+          <label htmlFor="doc-title" className="label block mb-1.5">Title</label>
           <input
             type="text"
             id="doc-title"
+            name="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Enter document title"
-            className="w-full px-4 py-3 bg-surface border-2 border-ink/10 rounded-none text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent transition-all"
+            aria-invalid={errors.title ? 'true' : undefined}
+            className="field"
           />
-          {errors.title && <p className="text-danger text-xs mt-1.5 font-medium">{errors.title}</p>}
+          <p role="alert" className="min-h-[1lh] mt-1 text-xs text-danger">{errors.title}</p>
         </div>
       )}
 
       <div>
-        <label htmlFor="doc-category" className="eyebrow block mb-2">Category</label>
+        <label htmlFor="doc-category" className="label block mb-1.5">Category</label>
         <select
           id="doc-category"
+          name="category"
           value={category}
           onChange={(e) => handleCategoryChange(e.target.value)}
-          className="w-full px-4 py-3 bg-surface border-2 border-ink/10 rounded-none text-sm text-ink focus:outline-none focus:border-accent transition-all appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M6%209l4%204%204-4%22%20fill%3D%22none%22%20stroke%3D%22%23333%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E')] bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+          aria-invalid={errors.category ? 'true' : undefined}
+          className={`field ${selectChevron}`}
         >
           <option value="">Select category</option>
           {categoryNames.map((name) => (
             <option key={name} value={name}>{name}</option>
           ))}
         </select>
-        {errors.category && <p className="text-danger text-xs mt-1.5 font-medium">{errors.category}</p>}
+        <p role="alert" className="min-h-[1lh] mt-1 text-xs text-danger">{errors.category}</p>
       </div>
 
       {catConfig && catConfig.fiscalYears.length > 0 && (
         <div>
-          <label htmlFor="doc-fy" className="eyebrow block mb-2">Fiscal Year</label>
+          <label htmlFor="doc-fy" className="label block mb-1.5">Fiscal Year</label>
           <select
             id="doc-fy"
+            name="fiscalYear"
             value={fiscalYear}
             onChange={(e) => setFiscalYear(e.target.value)}
-            className="w-full px-4 py-3 bg-surface border-2 border-ink/10 rounded-none text-sm text-ink focus:outline-none focus:border-accent transition-all appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M6%209l4%204%204-4%22%20fill%3D%22none%22%20stroke%3D%22%23333%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E')] bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+            aria-invalid={errors.fiscalYear ? 'true' : undefined}
+            className={`field ${selectChevron}`}
           >
             <option value="">Select fiscal year</option>
             {catConfig.fiscalYears.map((fy) => (
               <option key={fy} value={fy}>{fy}</option>
             ))}
           </select>
-          {errors.fiscalYear && <p className="text-danger text-xs mt-1.5 font-medium">{errors.fiscalYear}</p>}
+          <p role="alert" className="min-h-[1lh] mt-1 text-xs text-danger">{errors.fiscalYear}</p>
         </div>
       )}
 
       {catConfig && catConfig.subCategories.length > 0 && (
         <div>
-          <label htmlFor="doc-subcat" className="eyebrow block mb-2">Sub-Category</label>
+          <label htmlFor="doc-subcat" className="label block mb-1.5">Sub-Category</label>
           <select
             id="doc-subcat"
+            name="subCategory"
             value={subCategory}
             onChange={(e) => setSubCategory(e.target.value)}
-            className="w-full px-4 py-3 bg-surface border-2 border-ink/10 rounded-none text-sm text-ink focus:outline-none focus:border-accent transition-all appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M6%209l4%204%204-4%22%20fill%3D%22none%22%20stroke%3D%22%23333%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E')] bg-[length:16px_16px] bg-[right_12px_center] bg-no-repeat"
+            aria-invalid={errors.subCategory ? 'true' : undefined}
+            className={`field ${selectChevron}`}
           >
             <option value="">Select sub-category</option>
             {catConfig.subCategories.map((sc) => (
               <option key={sc} value={sc}>{sc}</option>
             ))}
           </select>
-          {errors.subCategory && <p className="text-danger text-xs mt-1.5 font-medium">{errors.subCategory}</p>}
+          <p role="alert" className="min-h-[1lh] mt-1 text-xs text-danger">{errors.subCategory}</p>
         </div>
       )}
 
       <div>
-        <label htmlFor="doc-file" className="eyebrow block mb-2">
-          {initial ? (
-            <>File <span className="text-ink-muted font-normal normal-case text-xs"> (leave empty to keep existing)</span></>
-          ) : (
-            <>Files <span className="text-ink-muted font-normal normal-case text-xs"> (select multiple to bulk upload)</span></>
-          )}
+        <label htmlFor="doc-file" className="label block mb-1.5">
+          {initial ? <>File <span className="text-muted font-normal">(optional, leave empty to keep existing)</span></> : 'File'}
+          {!initial && <span className="text-muted font-normal"> (select multiple to bulk upload)</span>}
         </label>
-        <div className="relative">
-          <input
-            type="file"
-            id="doc-file"
-            multiple={!initial}
-            onChange={(e) => {
-              const selected = e.target.files ? Array.from(e.target.files) : []
-              setFiles(selected)
-              setFile(selected[0] || null)
-            }}
-            className="w-full px-4 py-3 bg-surface border-2 border-ink/10 rounded-none text-sm text-ink file:mr-4 file:py-1 file:px-4 file:border-0 file:text-xs file:font-bold file:bg-accent/10 file:text-accent hover:file:bg-accent/20 file:cursor-pointer file:uppercase file:tracking-wider focus:outline-none focus:border-accent transition-all"
-          />
-        </div>
-        {errors.file && <p className="text-danger text-xs mt-1.5 font-medium">{errors.file}</p>}
+        <input
+          type="file"
+          id="doc-file"
+          name="file"
+          aria-label="File"
+          multiple={!initial}
+          onChange={(e) => {
+            const selected = e.target.files ? Array.from(e.target.files) : []
+            setFiles(selected)
+            setFile(selected[0] || null)
+          }}
+          className="field file:mr-3 file:py-1 file:px-3 file:border-0 file:rounded file:text-xs file:font-medium file:cursor-pointer file:bg-paper-2 file:text-ink hover:file:bg-paper-3 file:transition-colors"
+        />
+        <p role="alert" className="min-h-[1lh] mt-1 text-xs text-danger">{errors.file}</p>
         {isMultiMode && (
-          <div className="mt-3 space-y-1">
-            <p className="text-xs text-ink-muted font-medium uppercase tracking-wider">{files.length} files selected — filenames will be used as titles</p>
+          <div className="mt-3">
+            <p className="text-xs text-muted mb-1.5">
+              {files.length} files selected. Filenames will be used as titles.
+            </p>
             <div className="max-h-32 overflow-y-auto space-y-0.5">
               {files.map((f, i) => (
-                <div key={i} className="flex items-center gap-2 px-3 py-1.5 rounded-none bg-ink/[0.02] border border-ink/5 text-xs text-ink-secondary">
-                  <svg className="w-3 h-3 text-ink-muted flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                <div key={i} className="flex items-center gap-2 px-2.5 py-1.5 cut-sm bg-paper-2 text-xs text-ink-2">
+                  <svg className="w-3 h-3 text-muted flex-shrink-0" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                   </svg>
                   <span className="truncate flex-1">{f.name}</span>
-                  <span className="text-ink-muted ml-auto flex-shrink-0 font-mono">{(f.size / 1024).toFixed(0)} KB</span>
+                  <span className="text-muted ml-auto flex-shrink-0 font-mono">{(f.size / 1024).toFixed(0)} KB</span>
                 </div>
               ))}
             </div>
@@ -203,19 +212,19 @@ export default function DocumentForm({ initial, preset, onSubmit, onCancel, cate
         )}
       </div>
 
-      <div className="flex justify-end gap-3 pt-3 border-t border-ink/5">
+      <div className="flex justify-end gap-2 pt-3 border-t border-rule">
         <button
           type="button"
           onClick={onCancel}
-          className="px-5 py-2.5 text-sm font-medium text-ink-secondary hover:text-ink rounded-none hover:bg-surface-hover transition-colors border border-ink/10 hover:border-ink/20"
+          className="key key--ghost"
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="px-6 py-2.5 text-sm font-bold uppercase tracking-wider bg-accent text-white rounded-none hover:bg-accent-hover transition-colors shadow-bold hover:shadow-glow-accent border-2 border-transparent"
+          className="key key--primary"
         >
-          {initial ? 'Update' : 'Upload'}
+          {initial ? 'Update' : 'Create'}
         </button>
       </div>
     </form>

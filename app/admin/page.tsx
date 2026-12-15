@@ -62,6 +62,8 @@ export default function AdminPage() {
   const [uploadPreset, setUploadPreset] = useState<{ category: string; fiscalYear: string | null; subCategory: string | null } | null>(null)
 
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  useEffect(() => { setSidebarOpen(false) }, [selectedClient])
 
   function showToast(message: string, type: 'success' | 'error' = 'success') {
     setToast({ message, type })
@@ -147,7 +149,7 @@ export default function AdminPage() {
 
   const handlePasswordConfirm = async (password: string) => {
     if (!user?.email) throw new Error('Not authenticated')
-    
+
     // Verify password by attempting to login again
     const res = await fetch('/api/auth/login', {
       method: 'POST',
@@ -273,7 +275,7 @@ export default function AdminPage() {
       let failed = 0
       for (let i = 0; i < filesToUpload.length; i++) {
         const file = filesToUpload[i]
-        if (isMulti) setUploadProgress(`Uploading ${i + 1} of ${filesToUpload.length}...`)
+        if (isMulti) setUploadProgress(`Uploading ${i + 1} of ${filesToUpload.length}…`)
         const fileTitle = isMulti ? file.name.replace(/\.[^/.]+$/, '') : data.title
 
         const pathParts = ['JPCO Client Documents', selectedClient.name, data.category]
@@ -329,7 +331,7 @@ export default function AdminPage() {
         newFilePath = pathParts.join('/')
         await uploadFileViaSignedUrl(data.file, newFilePath)
       }
-      
+
       console.log('Sending PUT request with data:', {
         title: data.title,
         filePath: newFilePath,
@@ -337,7 +339,7 @@ export default function AdminPage() {
         fiscalYear: data.fiscalYear,
         subCategory: data.subCategory,
       })
-      
+
       const res = await fetch('/api/admin/clients/' + selectedClient.id + '/documents/' + editingDoc.id, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', ...authHeaders() },
@@ -349,13 +351,13 @@ export default function AdminPage() {
           subCategory: data.subCategory,
         }),
       })
-      
+
       if (!res.ok) {
         const errorData = await res.json()
         console.error('Update failed:', errorData)
         throw new Error(errorData.error || 'Failed')
       }
-      
+
       setEditingDoc(null)
       setDocModal(null)
       await loadDocuments(selectedClient.id)
@@ -387,71 +389,93 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="h-screen flex overflow-hidden bg-surface relative">
-      {/* Subtle grain overlay on the whole admin area */}
-      <div className="absolute inset-0 diagonal-stripes pointer-events-none z-0" />
+    <div className="h-dvh flex overflow-hidden bg-paper relative">
+      {/* Mobile top bar (below lg): logo, menu, add */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-2 px-4 py-3 bg-graphite text-graphite-ink border-b border-graphite-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center cut-sm bg-graphite-2 text-accent-2" aria-hidden="true">
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
+            </svg>
+          </div>
+          <span className="text-sm font-display font-medium truncate">{selectedClient ? selectedClient.name : 'Clients'}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSidebarOpen((v) => !v)}
+          className="key key--sm key--icon"
+          aria-label={sidebarOpen ? 'Close client list' : 'Open client list'}
+          aria-expanded={sidebarOpen}
+          title="Clients"
+        >
+          <svg className="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            {sidebarOpen ? <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /> : <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />}
+          </svg>
+        </button>
+      </div>
 
-      {/* Sidebar — deep charcoal, sharp edges */}
-      <aside className="w-80 flex-shrink-0 bg-sidebar flex flex-col shadow-sidebar z-10 relative">
+      {/* Sidebar — graphite dark material; drawer under lg */}
+      <aside className={`${sidebarOpen ? 'flex' : 'hidden'} lg:flex flex-col w-72 max-w-[85vw] absolute lg:relative inset-y-0 left-0 z-20 lg:z-10 shadow-card lg:shadow-none flex-shrink-0 bg-graphite text-graphite-ink border-r border-graphite-2`}>
         {/* Sidebar header */}
-        <div className="px-6 py-5 border-b-2 border-sidebar-border relative">
+        <div className="px-5 py-4 border-b border-graphite-2">
           <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-10 h-10 rounded-none bg-ink flex items-center justify-center">
-                <svg className="w-5 h-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
-                </svg>
-              </div>
-              <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-accent" />
+            <div className="flex h-9 w-9 items-center justify-center cut-sm bg-graphite-2" aria-hidden="true">
+              <svg className="h-5 w-5 text-accent-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
+              </svg>
             </div>
             <div>
-              <h1 className="text-ink-inverse text-lg font-display font-bold tracking-tight leading-none">JPCO<span className="text-accent">.</span></h1>
-              <p className="text-ink-muted text-[10px] font-mono uppercase tracking-widest mt-0.5">Admin Dashboard</p>
+              <h1 className="text-graphite-ink text-base font-display font-semibold tracking-[-0.028em] leading-none">JPCO</h1>
+              <p className="text-graphite-muted text-xs mt-1">Admin dashboard</p>
             </div>
           </div>
         </div>
 
-        {/* Top-level navigation — Reports lives at the top-left for easy access */}
-        <nav className="px-3 pt-3 pb-1 flex flex-col gap-1 border-b-2 border-sidebar-border">
+        {/* Top-level navigation */}
+        <nav className="px-3 pt-3 pb-2 border-b border-graphite-2">
           <Link
             href="/admin/reports"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-none bg-accent/10 hover:bg-accent/20 border border-accent/20 hover:border-accent/40 transition-colors group"
+            className="flex items-center gap-3 px-3 py-2.5 cut-sm bg-graphite-2 hover:bg-[color:var(--color-graphite-2)] text-graphite-ink transition-colors group"
             title="Open Reports"
           >
-            <span className="w-7 h-7 flex items-center justify-center bg-accent text-white shadow-bold">
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+            <span className="flex h-7 w-7 items-center justify-center cut-sm bg-accent text-accent-ink" aria-hidden="true">
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
               </svg>
             </span>
             <span className="flex-1">
-              <span className="block text-ink-inverse text-sm font-display font-bold tracking-tight leading-none">Reports</span>
-              <span className="block text-ink-muted text-[10px] font-mono uppercase tracking-widest mt-0.5">Chat &amp; Clients</span>
+              <span className="block text-graphite-ink text-sm font-display font-medium leading-none">Reports</span>
+              <span className="block text-graphite-muted text-xs mt-1">Chat and clients</span>
             </span>
-            <svg className="w-3.5 h-3.5 text-accent-light opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="h-3.5 w-3.5 text-graphite-muted group-hover:text-accent-2 transition-colors" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
             </svg>
           </Link>
         </nav>
 
         {/* Sidebar toolbar */}
-        <div className="px-6 pt-4 pb-2 flex items-center justify-between">
-          <span className="eyebrow text-ink-muted">Clients</span>
-          <div className="flex gap-1">
+        <div className="px-5 pt-4 pb-2 flex items-center justify-between">
+          <span className="text-graphite-muted text-xs">Clients</span>
+          <div className="flex gap-1.5">
             <button
+              type="button"
               onClick={() => setShowPasswordConfirm(true)}
-              className="w-8 h-8 flex items-center justify-center rounded-none bg-accent/15 hover:bg-accent/25 text-accent-light transition-colors border border-accent/20 hover:border-accent/40"
+              className="key key--sm key--icon"
               title="Manage categories"
+              aria-label="Manage categories"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <svg className="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" /><path strokeLinecap="round" strokeLinejoin="round" d="M6 6h.008v.008H6V6z" />
               </svg>
             </button>
             <button
+              type="button"
               onClick={() => { setEditingClient(null); setClientModal('create') }}
-              className="w-8 h-8 flex items-center justify-center rounded-none bg-accent/15 hover:bg-accent/25 text-accent-light transition-colors border border-accent/20 hover:border-accent/40"
+              className="key key--sm key--icon key--primary"
               title="Add client"
+              aria-label="Add client"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <svg className="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
               </svg>
             </button>
@@ -459,15 +483,15 @@ export default function AdminPage() {
         </div>
 
         {/* Client list area */}
-        <div className="flex-1 overflow-y-auto py-1 px-3 min-h-0">
+        <div className="flex-1 overflow-y-auto py-1 px-2 min-h-0">
           {loadingClients ? (
             <div className="px-3 py-8 space-y-3">
               {[0,1,2].map((i) => (
                 <div key={i} className="flex items-center gap-3 animate-pulse-soft">
-                  <div className="w-10 h-10 rounded-none bg-sidebar-hover" />
+                  <div className="w-9 h-9 cut-sm bg-graphite-2" />
                   <div className="flex-1 space-y-1.5">
-                    <div className="h-3 bg-sidebar-hover w-3/4" />
-                    <div className="h-2 bg-sidebar-hover w-1/2" />
+                    <div className="h-3 bg-graphite-2 w-3/4" />
+                    <div className="h-2 bg-graphite-2 w-1/2" />
                   </div>
                 </div>
               ))}
@@ -484,20 +508,23 @@ export default function AdminPage() {
         </div>
 
         {/* Sidebar footer — user info */}
-        <div className="px-6 py-4 border-t-2 border-sidebar-border">
+        <div className="px-5 py-4 border-t border-graphite-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-none bg-accent/20 flex items-center justify-center border border-accent/30">
-                <span className="text-accent-light text-xs font-bold">{user?.email?.[0]?.toUpperCase() || 'A'}</span>
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 cut-sm bg-graphite-2 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+                <span className="text-accent-2 text-xs font-medium">{user?.email?.[0]?.toUpperCase() || 'A'}</span>
               </div>
-              <span className="text-xs text-ink-muted truncate max-w-[140px] font-mono">{user?.email}</span>
+              <span className="text-xs text-graphite-muted truncate">{user?.email}</span>
             </div>
             <button
+              type="button"
               onClick={signOut}
-              className="w-8 h-8 flex items-center justify-center rounded-none hover:bg-sidebar-hover text-ink-muted hover:text-danger transition-colors border border-transparent hover:border-danger/30"
+              className="key key--sm key--icon key--ghost"
               title="Sign out"
+              aria-label="Sign out"
+              style={{ color: 'var(--color-graphite-muted)' }}
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <svg className="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
               </svg>
             </button>
@@ -506,42 +533,43 @@ export default function AdminPage() {
       </aside>
 
       {/* Main content area */}
-      <main className="flex-1 flex flex-col min-h-0 z-10">
+      <main className="flex-1 flex flex-col min-h-0 z-10 min-w-0 pt-[57px] lg:pt-0">
         {selectedClient ? (
-          <div className="flex-1 flex flex-col min-h-0 animate-panel-in">
-            {/* Header — sharp, editorial style */}
-            <header className="px-8 py-5 border-b-2 border-ink/10 bg-white/80 backdrop-blur-sm flex-shrink-0 relative">
-              {/* Accent bar */}
-              <div className="absolute top-0 left-0 w-24 h-1 bg-accent" />
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="eyebrow text-ink-muted">Managing Documents For</span>
-                  <div className="flex items-center gap-3 mt-1">
-                    <h2 className="text-2xl font-display font-bold text-ink tracking-tight leading-none">{selectedClient.name}</h2>
-                    <span className="inline-flex items-center px-2 py-0.5 bg-teal-light text-teal text-[10px] font-bold uppercase tracking-wider rounded-none border border-teal/20">
+          <div className="flex-1 flex flex-col min-h-0">
+            {/* Header */}
+            <header className="px-4 sm:px-8 py-5 border-b border-rule bg-paper flex-shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-xl text-ink truncate">{selectedClient.name}</h2>
+                    <span className="inline-flex items-center px-2 py-0.5 cut-sm bg-success/10 text-success text-xs font-medium" style={{ borderColor: 'transparent' }}>
                       Active
                     </span>
                   </div>
-                  <p className="text-xs text-ink-muted font-mono mt-1">{selectedClient.phones[0]}</p>
+                  <div className="flex items-center gap-3 mt-1.5 text-sm text-muted font-mono">
+                    <span>{selectedClient.phones[0]}</span>
+                    {selectedClient.gstNumber && <span>GST {selectedClient.gstNumber}</span>}
+                  </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => { setEditingDoc(null); setDocModal('create') }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent text-white text-xs font-bold uppercase tracking-wider rounded-none hover:bg-accent-hover transition-colors shadow-bold hover:shadow-glow-accent"
+                  className="key key--primary flex-shrink-0"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <svg className="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                   </svg>
-                  Upload Document
+                  Upload document
                 </button>
               </div>
             </header>
 
             {/* Document list */}
-            <div className="flex-1 overflow-y-auto p-8 min-h-0 relative">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-8 min-h-0">
               {!initialDocsLoaded && loadingDocs ? (
                 <div className="space-y-3">
                   {[0,1,2,3].map((i) => (
-                    <div key={i} className="h-14 bg-white border-2 border-ink/5 rounded-none animate-pulse-soft" />
+                    <div key={i} className="h-12 cut bg-paper-2 animate-pulse-soft" />
                   ))}
                 </div>
               ) : (
@@ -558,20 +586,16 @@ export default function AdminPage() {
             </div>
           </div>
         ) : (
-          /* Empty state — bold, inviting */
-          <div className="flex-1 flex items-center justify-center relative">
-            <div className="text-center animate-fade-in max-w-sm">
-              <div className="relative inline-block mb-8">
-                <div className="w-28 h-28 rounded-none bg-white border-2 border-ink/10 flex items-center justify-center shadow-bold">
-                  <svg className="w-14 h-14 text-ink-muted/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-                  </svg>
-                </div>
-                <div className="absolute -bottom-2 -right-2 w-6 h-6 bg-accent rotate-12" />
+          /* Empty state */
+          <div className="flex-1 flex items-center justify-center p-8">
+            <div className="max-w-sm text-center">
+              <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center cut bg-paper-2">
+                <svg className="h-7 w-7 text-muted" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                </svg>
               </div>
-              <span className="eyebrow mb-3 block">Client Management</span>
-              <h3 className="text-2xl font-display font-bold text-ink mb-3 leading-tight">Select a Client</h3>
-              <p className="text-sm text-ink-muted leading-relaxed">Choose a client from the sidebar to view and manage their documents</p>
+              <h2 className="text-lg text-ink mb-2">Select a client</h2>
+              <p className="text-sm text-ink-2">Choose a client from the sidebar to view and manage their documents.</p>
             </div>
           </div>
         )}
@@ -582,18 +606,18 @@ export default function AdminPage() {
         <PasswordConfirmDialog
           onConfirm={handlePasswordConfirm}
           onCancel={() => setShowPasswordConfirm(false)}
-          title="Confirm Your Identity"
+          title="Confirm your identity"
           message="Managing categories requires password confirmation"
         />
       )}
 
       {clientModal && (
-        <div className="fixed inset-0 bg-ink/50 modal-backdrop flex items-center justify-center z-50 animate-fade-in" onClick={() => { setClientModal(null); setEditingClient(null) }}>
-          <div className="bg-white border-2 border-ink/10 shadow-modal animate-scale-in max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
-            <div className="px-6 py-4 border-b-2 border-ink/10 flex items-center justify-between">
-              <h3 className="text-lg font-display font-bold text-ink">{clientModal === 'create' ? 'New Client' : 'Edit Client'}</h3>
-              <button onClick={() => { setClientModal(null); setEditingClient(null) }} className="w-8 h-8 flex items-center justify-center rounded-none hover:bg-surface-hover text-ink-muted hover:text-ink transition-colors">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        <div className="fixed inset-0 bg-graphite/60 modal-backdrop flex items-center justify-center z-[400]" onClick={() => { setClientModal(null); setEditingClient(null) }}>
+          <div className="cut bg-paper shadow-card animate-scale-in max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
+            <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
+              <h3 className="text-lg text-ink">{clientModal === 'create' ? 'New client' : 'Edit client'}</h3>
+              <button type="button" onClick={() => { setClientModal(null); setEditingClient(null) }} className="key key--sm key--icon key--ghost" aria-label="Close">
+                <svg className="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
             <div className="p-6">
@@ -609,12 +633,12 @@ export default function AdminPage() {
       )}
 
       {categoryModal && (
-        <div className="fixed inset-0 bg-ink/50 modal-backdrop flex items-center justify-center z-50 animate-fade-in" onClick={() => setCategoryModal(false)}>
-          <div className="bg-white border-2 border-ink/10 shadow-modal animate-scale-in max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="px-6 py-4 border-b-2 border-ink/10 flex items-center justify-between sticky top-0 bg-white z-10">
-              <h3 className="text-lg font-display font-bold text-ink">Manage Categories</h3>
-              <button onClick={() => setCategoryModal(false)} className="w-8 h-8 flex items-center justify-center rounded-none hover:bg-surface-hover text-ink-muted hover:text-ink transition-colors">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+        <div className="fixed inset-0 bg-graphite/60 modal-backdrop flex items-center justify-center z-[400]" onClick={() => setCategoryModal(false)}>
+          <div className="cut bg-paper shadow-card animate-scale-in max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="px-6 py-4 border-b border-rule flex items-center justify-between sticky top-0 bg-paper z-10">
+              <h3 className="text-lg text-ink">Manage categories</h3>
+              <button type="button" onClick={() => setCategoryModal(false)} className="key key--sm key--icon key--ghost" aria-label="Close">
+                <svg className="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
             </div>
             <div className="p-6">
               <CategoryManager
@@ -629,18 +653,18 @@ export default function AdminPage() {
       )}
 
       {docModal && (
-        <div className="fixed inset-0 bg-ink/50 modal-backdrop flex items-center justify-center z-50 animate-fade-in" onClick={() => { setDocModal(null); setEditingDoc(null); setUploadPreset(null) }}>
-          <div className="bg-white border-2 border-ink/10 shadow-modal animate-scale-in max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
-            <div className="px-6 py-4 border-b-2 border-ink/10 flex items-center justify-between">
-              <h3 className="text-lg font-display font-bold text-ink">{docModal === 'create' ? 'Upload Document' : 'Edit Document'}</h3>
-              <button onClick={() => { setDocModal(null); setEditingDoc(null); setUploadPreset(null) }} className="w-8 h-8 flex items-center justify-center rounded-none hover:bg-surface-hover text-ink-muted hover:text-ink transition-colors">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+        <div className="fixed inset-0 bg-graphite/60 modal-backdrop flex items-center justify-center z-[400]" onClick={() => { setDocModal(null); setEditingDoc(null); setUploadPreset(null) }}>
+          <div className="cut bg-paper shadow-card animate-scale-in max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
+            <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
+              <h3 className="text-lg text-ink">{docModal === 'create' ? 'Upload document' : 'Edit document'}</h3>
+              <button type="button" onClick={() => { setDocModal(null); setEditingDoc(null); setUploadPreset(null) }} className="key key--sm key--icon key--ghost" aria-label="Close">
+                <svg className="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
             </div>
             <div className="p-6">
               {uploading ? (
                 <div className="py-12 text-center">
-                  <div className="animate-spin rounded-none h-10 w-10 border-2 border-accent border-t-transparent mx-auto mb-4" />
-                  <p className="text-sm text-ink-muted font-medium">{uploadProgress || 'Uploading...'}</p>
+                  <div className="animate-spin h-8 w-8 border-2 border-accent border-t-transparent rounded-full mx-auto mb-4" aria-hidden="true" />
+                  <p className="text-sm text-muted">{uploadProgress || 'Uploading…'}</p>
                 </div>
               ) : (
                 <DocumentForm
@@ -675,18 +699,18 @@ export default function AdminPage() {
 
       {/* Toast notifications */}
       {toast && (
-        <div className="fixed top-5 right-5 z-[60] toast-enter">
-          <div className={`flex items-center gap-2.5 px-5 py-3 rounded-none shadow-bold text-sm font-medium border-2 ${
+        <div className="fixed top-5 right-5 z-[500] toast-enter" role="status" aria-live="polite">
+          <div className={`flex items-center gap-2.5 px-4 py-3 cut shadow-card text-sm font-medium ${
             toast.type === 'success'
-              ? 'bg-ink text-white border-ink'
-              : 'bg-danger text-white border-danger'
-          }`}>
+              ? 'bg-graphite text-graphite-ink'
+              : 'bg-paper text-danger'
+          }`} style={toast.type === 'error' ? { borderColor: 'var(--color-error)' } : undefined}>
             {toast.type === 'success' ? (
-              <svg className="w-4 h-4 flex-shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className="h-4 w-4 flex-shrink-0 text-accent-2" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
               </svg>
             ) : (
-              <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className="h-4 w-4 flex-shrink-0" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             )}

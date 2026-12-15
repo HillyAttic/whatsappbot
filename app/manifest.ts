@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Admin panel for WhatsApp document retrieval system',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0f172a',
-    theme_color: '#7c3aed',
+    background_color: '#f5f7fb',
+    theme_color: '#2563c9',
     icons: [
       {
         src: '/registration_karo_logo.png',

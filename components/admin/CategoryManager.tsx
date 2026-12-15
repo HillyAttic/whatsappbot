@@ -88,43 +88,48 @@ export default function CategoryManager({ categories, onSave, onCancel, loading 
   return (
     <div className="space-y-5">
       {/* Add new category */}
-      <div className="bg-surface border-2 border-ink/8 p-4">
-        <h4 className="eyebrow mb-3">Add New Category</h4>
+      <div className="cut-sm bg-paper-2 p-4">
+        <label htmlFor="new-category" className="label block mb-2">Add new category</label>
         <div className="flex gap-2">
           <input
+            id="new-category"
             type="text"
             value={newCategoryName}
             onChange={(e) => setNewCategoryName(e.target.value)}
             placeholder="Enter category name"
-            className="flex-1 px-4 py-2.5 bg-white border-2 border-ink/10 rounded-none text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent transition-all"
+            onKeyDown={(e) => e.key === 'Enter' && handleAddCategory()}
+            className="field flex-1"
           />
           <button
+            type="button"
             onClick={handleAddCategory}
-            className="px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-accent text-white rounded-none hover:bg-accent-hover transition-colors shadow-bold border-2 border-transparent"
+            className="key key--primary"
           >
             Add
           </button>
         </div>
-        {errors.name && <p className="text-danger text-xs mt-1.5 font-medium">{errors.name}</p>}
+        {errors.name && <p role="alert" className="text-danger text-xs mt-1.5">{errors.name}</p>}
       </div>
 
       {/* Existing categories */}
-      <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+      <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
         {Object.entries(categoryData).map(([name, config]) => (
-          <div key={name} className="bg-white border-2 border-ink/8 overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 bg-ink/[0.02] border-b border-ink/8">
-              <div className="flex-1">
-                <h5 className="text-sm font-bold text-ink">{name}</h5>
-                <p className="text-[11px] text-ink-muted mt-0.5">
-                  {config.fiscalYears.length} fiscal year(s) &bull; {config.subCategories.length} sub-categor{config.subCategories.length !== 1 ? 'ies' : 'y'}
+          <div key={name} className="cut bg-paper overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 bg-paper-2 border-b border-rule">
+              <div className="flex-1 min-w-0">
+                <h5 className="text-sm font-display font-medium text-ink truncate">{name}</h5>
+                <p className="meta mt-0.5">
+                  {config.fiscalYears.length} fiscal year{config.fiscalYears.length !== 1 ? 's' : ''}, {config.subCategories.length} sub-categor{config.subCategories.length !== 1 ? 'ies' : 'y'}
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => handleDeleteCategory(name)}
-                className="w-8 h-8 flex items-center justify-center rounded-none hover:bg-danger/10 text-ink-muted hover:text-danger transition-colors border border-transparent hover:border-danger/20"
+                className="key key--sm key--icon key--ghost"
                 title="Delete category"
+                aria-label={`Delete category ${name}`}
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                <svg className="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                 </svg>
               </button>
@@ -134,26 +139,32 @@ export default function CategoryManager({ categories, onSave, onCancel, loading 
               {/* Fiscal Years */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="eyebrow">Fiscal Years</span>
+                  <span className="label">Fiscal years</span>
                   <button
+                    type="button"
                     onClick={() => handleAddFiscalYear(name)}
-                    className="text-[10px] font-bold uppercase tracking-wider text-accent hover:text-accent-hover flex items-center gap-1"
+                    className="text-xs font-medium text-accent hover:underline"
                   >
-                    + Add Year
+                    Add year
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {config.fiscalYears.length === 0 ? (
-                    <span className="text-[11px] text-ink-muted italic">No fiscal years</span>
+                    <span className="text-xs text-muted">No fiscal years</span>
                   ) : (
                     config.fiscalYears.map((year) => (
                       <span
                         key={year}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-accent/10 text-accent border border-accent/20"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium cut-sm bg-accent-wash text-accent border-accent/40"
                       >
                         {year}
-                        <button onClick={() => handleDeleteFiscalYear(name, year)} className="hover:text-danger transition-colors">
-                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteFiscalYear(name, year)}
+                          className="hover:text-danger transition-colors"
+                          aria-label={`Remove fiscal year ${year}`}
+                        >
+                          <svg className="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                           </svg>
                         </button>
@@ -166,26 +177,32 @@ export default function CategoryManager({ categories, onSave, onCancel, loading 
               {/* Sub Categories */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="eyebrow">Sub-Categories</span>
+                  <span className="label">Sub-categories</span>
                   <button
+                    type="button"
                     onClick={() => handleAddSubCategory(name)}
-                    className="text-[10px] font-bold uppercase tracking-wider text-[#0c8599] hover:text-[#0b7285] flex items-center gap-1"
+                    className="text-xs font-medium text-accent hover:underline"
                   >
-                    + Add Sub
+                    Add sub-category
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {config.subCategories.length === 0 ? (
-                    <span className="text-[11px] text-ink-muted italic">No sub-categories</span>
+                    <span className="text-xs text-muted">No sub-categories</span>
                   ) : (
                     config.subCategories.map((sub) => (
                       <span
                         key={sub}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-[#0c8599]/10 text-[#0c8599] border border-[#0c8599]/20"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium cut-sm bg-paper-2 text-ink-2 border-rule"
                       >
                         {sub}
-                        <button onClick={() => handleDeleteSubCategory(name, sub)} className="hover:text-danger transition-colors">
-                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSubCategory(name, sub)}
+                          className="hover:text-danger transition-colors"
+                          aria-label={`Remove sub-category ${sub}`}
+                        >
+                          <svg className="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                           </svg>
                         </button>
@@ -199,12 +216,12 @@ export default function CategoryManager({ categories, onSave, onCancel, loading 
         ))}
       </div>
 
-      <div className="flex justify-end gap-3 pt-3 border-t border-ink/10">
+      <div className="flex justify-end gap-2 pt-3 border-t border-rule">
         <button
           type="button"
           onClick={onCancel}
           disabled={loading}
-          className="px-5 py-2.5 text-sm font-medium text-ink-secondary hover:text-ink rounded-none hover:bg-surface-hover transition-colors border border-ink/10 hover:border-ink/20 disabled:opacity-50"
+          className="key key--ghost"
         >
           Cancel
         </button>
@@ -212,15 +229,15 @@ export default function CategoryManager({ categories, onSave, onCancel, loading 
           type="button"
           onClick={() => onSave(categoryData)}
           disabled={loading}
-          className="px-6 py-2.5 text-xs font-bold uppercase tracking-wider bg-accent text-white rounded-none hover:bg-accent-hover transition-colors shadow-bold border-2 border-transparent disabled:opacity-70 flex items-center gap-2"
+          className="key key--primary"
         >
           {loading ? (
             <>
-              <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+              <svg className="animate-spin h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              Saving...
+              Saving…
             </>
           ) : (
             'Save Categories'
