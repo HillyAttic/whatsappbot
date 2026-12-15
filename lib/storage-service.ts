@@ -14,7 +14,7 @@ export async function generateSignedUrl(filePath: string): Promise<string> {
 
   return url
 }
-
+                     
 /**
  * Upload a file to Firebase Storage
  */

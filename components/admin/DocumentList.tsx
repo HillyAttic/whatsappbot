@@ -55,11 +55,12 @@ function getFileIcon(ext: string): { label: string; tone: string } {
   return map[key] || { label: key ? `.${key}` : 'file', tone: 'text-muted' }
 }
 
-function DocRow({ doc, onEdit, onDelete, getAuthToken }: {
+function DocRow({ doc, onEdit, onDelete, getAuthToken, pad = 'px-4' }: {
   doc: DocumentRecord
   onEdit: () => void
   onDelete: () => void
   getAuthToken: () => string | null
+  pad?: string
 }) {
   const [isLoadingUrl, setIsLoadingUrl] = useState(false)
   const ext = getFileExtension(doc.filePath)
@@ -84,7 +85,7 @@ function DocRow({ doc, onEdit, onDelete, getAuthToken }: {
   }
 
   return (
-    <div className="flex items-center gap-3 px-4 py-2 hover:bg-paper-2 group transition-colors border-b border-rule last:border-0">
+    <div className={`flex items-center gap-3 ${pad} py-2 bg-paper hover:bg-paper-3 group transition-colors border-b border-rule last:border-0`}>
       <span className={`inline-flex items-center justify-center w-10 h-5 flex-shrink-0 text-[11px] font-medium border border-rule rounded-sm ${icon.tone}`}>
         {icon.label}
       </span>
@@ -401,9 +402,9 @@ export default function DocumentList({
                   return (
                     <div>
                       {leafDocs.length === 0 ? (
-                        <p className="text-xs text-muted px-4 py-3">No documents uploaded</p>
+                        <p className="text-xs text-muted pl-8 pr-4 py-3">No documents uploaded</p>
                       ) : leafDocs.map(doc => (
-                        <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} />
+                        <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} pad="pl-8 pr-4" />
                       ))}
                     </div>
                   )
@@ -462,7 +463,7 @@ export default function DocumentList({
                                 {leafDocs.length === 0 ? (
                                   <p className="text-xs text-muted pl-12 pr-4 py-2">No documents uploaded</p>
                                 ) : leafDocs.map(doc => (
-                                  <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} />
+                                  <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} pad="pl-12 pr-4" />
                                 ))}
                               </div>
                             )
@@ -512,7 +513,7 @@ export default function DocumentList({
                                   {leafDocs.length === 0 ? (
                                     <p className="text-xs text-muted pl-16 pr-4 py-1.5">No documents uploaded</p>
                                   ) : leafDocs.map(doc => (
-                                    <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} />
+                                    <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} pad="pl-16 pr-4" />
                                   ))}
                                 </div>
                               </div>
