@@ -85,7 +85,7 @@ function DocRow({ doc, onEdit, onDelete, getAuthToken, pad = 'px-4' }: {
   }
 
   return (
-    <div className={`flex items-center gap-3 ${pad} py-2 bg-paper hover:bg-paper-3 group transition-colors border-b border-rule last:border-0`}>
+    <div className={`flex items-center gap-3 ${pad} py-2 hover:bg-paper-2 group transition-colors border-b border-rule last:border-0`}>
       <span className={`inline-flex items-center justify-center w-10 h-5 flex-shrink-0 text-[11px] font-medium border border-rule rounded-sm ${icon.tone}`}>
         {icon.label}
       </span>
@@ -358,7 +358,7 @@ export default function DocumentList({
         return (
           <div key={category} className="cut bg-paper overflow-hidden">
             {/* Category header */}
-            <div className="flex items-center gap-2.5 px-4 py-3 bg-paper-2 hover:bg-paper-3 transition-colors border-b border-rule group">
+            <div className="flex items-center gap-2.5 px-4 py-3 bg-paper-2 hover:bg-paper-3 transition-colors group">
               <button
                 type="button"
                 onClick={() => toggle(category)}
@@ -402,9 +402,9 @@ export default function DocumentList({
                   return (
                     <div>
                       {leafDocs.length === 0 ? (
-                        <p className="text-xs text-muted pl-8 pr-4 py-3">No documents uploaded</p>
+                        <p className="text-xs text-muted pl-10 pr-4 py-3">No documents uploaded</p>
                       ) : leafDocs.map(doc => (
-                        <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} pad="pl-8 pr-4" />
+                        <DocRow key={doc.id} doc={doc} onEdit={() => onEdit(doc)} onDelete={() => onDelete(doc)} getAuthToken={getAuthToken} pad="pl-10 pr-4" />
                       ))}
                     </div>
                   )
@@ -417,9 +417,9 @@ export default function DocumentList({
                   const fyDocCount = documents.filter(d => d.category === category && d.fiscalYear === fy).length
 
                   return (
-                    <div key={fy}>
+                    <div key={fy} className="border-t border-rule first:border-t-0">
                       {/* FY header */}
-                      <div className="flex items-center gap-2 pl-7 pr-4 py-2.5 hover:bg-paper-2 transition-colors border-b border-rule group">
+                      <div className="flex items-center gap-2 pl-7 pr-4 py-2.5 hover:bg-paper-2 transition-colors group">
                         <button
                           type="button"
                           onClick={() => toggle(fyKey)}
@@ -473,8 +473,8 @@ export default function DocumentList({
                           {config.subCategories.map(sc => {
                             const leafDocs = getLeafDocs(category, fy, sc)
                             return (
-                              <div key={sc}>
-                                <div className="flex items-center gap-2 pl-12 pr-4 py-2 border-b border-rule group">
+                              <div key={sc} className="border-t border-rule first:border-t-0">
+                                <div className="flex items-center gap-2 pl-12 pr-4 py-2 group">
                                   <span className="text-xs font-medium text-ink-2 flex-1 truncate">{sc}</span>
                                   {leafDocs.length > 0 && (
                                     <span className="num text-xs text-muted">{leafDocs.length}</span>
